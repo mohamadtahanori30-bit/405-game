@@ -1,0 +1,21 @@
+name: Build Peugeot 405 APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Get game
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y python3 python3-pip git zip unzip
+          pip install buildozer cython
+
+      - name: Build APK
+        run: |
+          buildozer android debug
