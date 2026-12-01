@@ -1,3 +1,4 @@
+
 name: Build Peugeot 405 APK
 
 on:
@@ -11,7 +12,7 @@ jobs:
       - name: دریافت فایل‌ها
         uses: actions/checkout@v4
 
-      - name: نصب ابزارها
+      - name: نصب جاوا
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,12 +23,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: نصب وابستگی‌ها
+      - name: نصب ابزارها
         run: |
           sudo apt update
           sudo apt install -y git zip unzip build-essential
           pip install --upgrade pip
           pip install buildozer cython
+
+      - name: آماده‌سازی ابزارهای اندروید
+        run: |
+          buildozer android debug || true
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          SDKMANAGER=$(find "$SDK" -name sdkmanager -type f | head -n 1)
+          yes | "$SDKMANAGER" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: ساخت فایل APK
         run: |
@@ -38,3 +46,4 @@ jobs:
         with:
           name: Peugeot-405-APK
           path: bin/*.apk
+          
