@@ -6,16 +6,35 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+
     steps:
-      - name: Get game
+      - name: دریافت فایل‌ها
         uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: نصب ابزارها
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: نصب پایتون
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: نصب وابستگی‌ها
         run: |
           sudo apt update
-          sudo apt install -y python3 python3-pip git zip unzip
+          sudo apt install -y git zip unzip build-essential
+          pip install --upgrade pip
           pip install buildozer cython
 
-      - name: Build APK
+      - name: ساخت فایل APK
         run: |
           buildozer android debug
+
+      - name: ذخیره فایل APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Peugeot-405-APK
+          path: bin/*.apk
